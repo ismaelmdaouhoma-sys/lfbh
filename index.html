@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L.F.B.H. SCORES</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d40000">
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+<style>
+body{margin:0;font-family:Arial;background:#d40000;color:#fff;padding-bottom:70px}
+header{background:#007a3d;padding:12px;display:flex;gap:10px;align-items:center;font-weight:bold}
+button{border:0;border-radius:20px;padding:10px 14px;font-weight:bold;cursor:pointer}
+.card{background:#fff;color:#111;border-radius:16px;padding:14px;margin:12px}
+.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:5px solid gold;background:#fff}
+.row{display:flex;justify-content:space-around;align-items:center;text-align:center}
+.score{background:#000;color:#fff;font-size:32px;padding:8px 20px;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;overflow-x:auto}
+nav button{background:none;color:#fff;font-size:12px;flex:1}
+#drawer{position:fixed;left:-260px;top:0;bottom:0;width:240px;background:#fff;color:#111;transition:.3s;z-index:9;padding:15px}
+#drawer.open{left:0}#drawer div{padding:14px;border-bottom:1px solid #ddd}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+table{width:100%;font-size:13px;text-align:center}.hidden{display:none}
+.gerant{background:#005c2e;border:3px solid #fff;border-radius:25px;padding:14px;margin:12px;text-align:center}
+.yellow{background:#ffd400}.red{background:#ff2222;color:#fff}.green{background:#00aa44;color:#fff}
+</style></head><body>
+<header><button onclick="drawer.classList.toggle('open')">☰</button> L.F.B.H. SCORES - Bangoi Hambou</header>
+<div id="drawer"><h3>Pour les abonnés</h3>
+<div onclick="show('competitions')">🏆 Compétitions ›</div>
+<div onclick="show('clubs')">🛡️ Clubs ›</div>
+<div onclick="show('joueurs')">👤 Joueurs ›</div>
+<div onclick="show('transferts')">🔄 Transferts ›</div>
+<div onclick="show('favoris')">⭐ Favoris ›</div></div>
+<main id="app"></main>
+<nav>
+<button onclick="show('accueil')">🏠<br>Accueil</button>
+<button onclick="show('calendrier')">📅<br>Calendrier</button>
+<button onclick="show('classement')">🏆<br>Classement</button>
+<button onclick="show('clubs')">👥<br>Clubs</button>
+<button onclick="show('joueurs')">👤<br>Joueurs</button>
+<button onclick="show('buteurs')">🥅<br>Buteurs</button>
+<button onclick="show('transferts')">🔄<br>Transferts</button>
+<button onclick="show('favoris')">⭐<br>Favoris</button>
+<button onclick="show('profil')">👤<br>Profil</button>
+<button onclick="show('gerant')">🔐<br>Gérant</button>
+</nav>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const PASS="LFBHSCORE2027";
+const teams={
+"LAFAVELLA CF":{logo:"https://files.catbox.moe/t12i89.jpg",c1:"jaune",c2:"bleu"},
+"FC BILBAO":{logo:"https://files.catbox.moe/fa71qx.jpg",c1:"vert",c2:"blanc"},
+"KAPOULKO CF":{logo:"https://files.catbox.moe/882eks.png",c1:"noir",c2:"blanc"},
+"WANAZI BURE CF":{logo:"https://files.catbox.moe/r7kmw0.png",c1:"blanc",c2:"rouge"},
+"MAROC B.H CF":{logo:"https://files.catbox.moe/9cgnxq.png",c1:"blanc",c2:"vert"},
+"PORTU-GAL CF":{logo:"https://files.catbox.moe/lesmlg.jpg",c1:"rouge",c2:"blanc"}};
+const photos={SALIM:"ro3qty.jpg",ROUCHDI:"jv64nu.jpg","NASRI MANSOIB":"pkcxmz.jpg",NADJIB:"mya5q5.jpg",BRELLO:"44n1ai.jpg",IMAMOU:"m2q9r9.jpg",IDRISS:"u0l2yq.jpg","IBRAHIM YUSUF":"5sxkcw.jpg",DJAWHAR:"1zhg47.jpg","ASSAD HADIS":"3jrf4l.jpg","ASSAD ERIC":"3jrf4l.jpg",CHAMOU:"z1tpec.jpg",ILZAM:"l1ou8e.jpg",AMBLEY:"jr4bab.jpg",PARADI:"j7fa01.jpg",FERDINA:"8ad0os.jpg",ELKABIR:"izez7t.jpg",FACHRAK:"6ktciz.jpg"};
+const P=(n,p,num,t)=>({n,p,num,t,photo:photos[n.toUpperCase()]?"https://files.catbox.moe/"+photos[n.toUpperCase()]:""});
+let players=[
+P("MTEPWE","Gardien",30,"LAFAVELLA CF"),P("MOUSSUF","Latéral",13,"LAFAVELLA CF"),P("NISSAD","Stoppeur",6,"LAFAVELLA CF"),P("SOIRAHANI","Défenseur",5,"LAFAVELLA CF"),P("TAYAD","Latéral",19,"LAFAVELLA CF"),P("MOUSTAMIRU","Latéral",12,"LAFAVELLA CF"),P("ALVINE","Stoppeur",8,"LAFAVELLA CF"),P("ZAINOUDINE","Latéral",4,"LAFAVELLA CF"),P("LAYAD","Ailier",17,"LAFAVELLA CF"),P("ELWAD","Milieu",11,"LAFAVELLA CF"),P("IMAMOU","Milieu",21,"LAFAVELLA CF"),P("SOILAHOU","Milieu",10,"LAFAVELLA CF"),P("ARFACHAD","Milieu",22,"LAFAVELLA CF"),P("IDDY","Ailier",9,"LAFAVELLA CF"),P("NIZAR","Ailier",14,"LAFAVELLA CF"),P("SYDI","Attaquant",7,"LAFAVELLA CF"),P("FAZAL","Attaquant",20,"LAFAVELLA CF"),P("ASSIANDI","Attaquant",29,"LAFAVELLA CF"),
+P("IKRAM","Gardien",1,"WANAZI BURE CF"),P("Dhuyaoudine","Stoppeur",6,"WANAZI BURE CF"),P("Badass","Stoppeur",17,"WANAZI BURE CF"),P("Brello","Ailier",10,"WANAZI BURE CF"),P("Fouad","Latéral",3,"WANAZI BURE CF"),P("Wafiki","Latéral",18,"WANAZI BURE CF"),P("Nayfal","Milieu",7,"WANAZI BURE CF"),P("Fahami","Milieu",8,"WANAZI BURE CF"),P("Faikal","Ailier",5,"WANAZI BURE CF"),P("Hairu","Ailier",4,"WANAZI BURE CF"),P("Ismaila Bacar","Attaquant",11,"WANAZI BURE CF"),P("Abdou Ahmed","Attaquant",12,"WANAZI BURE CF"),P("Niad","Attaquant",9,"WANAZI BURE CF"),
+P("Mirsoidi","Gardien",1,"KAPOULKO CF"),P("Kimpebe","Gardien",20,"KAPOULKO CF"),P("M.NASRI","Gardien",13,"KAPOULKO CF"),P("Anisse","Attaquant",8,"KAPOULKO CF"),P("Le Nour","Attaquant",19,"KAPOULKO CF"),P("Elanziz","Attaquant",3,"KAPOULKO CF"),P("Faiz","Milieu",7,"KAPOULKO CF"),P("Ambley","Milieu",18,"KAPOULKO CF"),P("Karim","Latéral",20,"KAPOULKO CF"),P("Dsqua","Latéral",4,"KAPOULKO CF"),P("Le Françé","Ailier",6,"KAPOULKO CF"),P("Gamil","Ailier",9,"KAPOULKO CF"),P("Djawhar","Ailier",11,"KAPOULKO CF"),P("B.Mbelizi","Ailier",14,"KAPOULKO CF"),P("Loukasswe","Stoppeur",5,"KAPOULKO CF"),P("Djeldi","Stoppeur",77,"KAPOULKO CF"),P("Ibrahim Yusuf","Stoppeur (capitaine)",22,"KAPOULKO CF"),
+P("Ibu wassuya","Gardien",1,"PORTU-GAL CF"),P("Laydine Muzawar","Gardien",16,"PORTU-GAL CF"),P("Rassul Moussa","Ailier",12,"PORTU-GAL CF"),P("Nadjib","Milieu (capitaine)",7,"PORTU-GAL CF"),P("NASRI MANSOIB","Attaquant",5,"PORTU-GAL CF"),P("ILZAM","Défenseur",6,"PORTU-GAL CF"),P("FAKROU","Stoppeur",3,"PORTU-GAL CF"),P("SARKANE","Milieu",11,"PORTU-GAL CF"),P("ASSAD HADIS","Attaquant",8,"PORTU-GAL CF"),P("Idriss","Attaquant",10,"PORTU-GAL CF"),P("Assiadi oumuri","Ailier",12,"PORTU-GAL CF"),P("Yusuf Ahamada","Ailier",2,"PORTU-GAL CF"),
+P("FACHRAK","Gardien",65,"MAROC B.H CF"),P("PAPITCHOU","Stoppeur (capitaine)",13,"MAROC B.H CF"),P("F.LOTARO","Stoppeur",30,"MAROC B.H CF"),P("TCHAFE","Stoppeur",14,"MAROC B.H CF"),P("ELADINE","Latéral",10,"MAROC B.H CF"),P("BILWOX","Latéral",94,"MAROC B.H CF"),P("MAJOR","Milieu",17,"MAROC B.H CF"),P("SALIM","Milieu",2,"MAROC B.H CF"),P("RAFIOUN","Ailier",31,"MAROC B.H CF"),P("ARIANE","Ailier",73,"MAROC B.H CF"),P("IZDINE","Attaquant",11,"MAROC B.H CF"),P("MIRHANI","Attaquant",77,"MAROC B.H CF"),
+P("Bolo","Gardien",16,"FC BILBAO"),P("Rouchdi","Gardien",1,"FC BILBAO"),P("Ferdina","Stoppeur",2,"FC BILBAO"),P("Ranis","Latéral",8,"FC BILBAO"),P("Rifki","Latéral",7,"FC BILBAO"),P("Chamou","Milieu",9,"FC BILBAO"),P("Sayani","Milieu",14,"FC BILBAO"),P("Assad Eric","Ailier",5,"FC BILBAO"),P("Paradi","Attaquant (capitaine)",10,"FC BILBAO"),P("Elkabir","Attaquant",11,"FC BILBAO")];
+let matches=JSON.parse(localStorage.getItem('lfbh_matches')||'[]'); // VIDE au départ, aucun test
+let favs=JSON.parse(localStorage.getItem('lfbh_favs')||'[]');
+let transfers=JSON.parse(localStorage.getItem('lfbh_transfers')||'[]');
+let current=null,timer=null,seconds=0,extra=0,admin=false;
+const save=()=>{localStorage.setItem('lfbh_matches',JSON.stringify(matches));localStorage.setItem('lfbh_favs',JSON.stringify(favs));localStorage.setItem('lfbh_transfers',JSON.stringify(transfers))};
+const app=document.getElementById('app'),drawer=document.getElementById('drawer');
+function matchCard(m){return `<div class="card"><b>${m.comp}</b> - ${m.status}<div class="row">
+<div onclick="composition('${m.home}')"><img class="logo" src="${teams[m.home].logo}"><br>${m.home}<br>${m.cardsHome||''}</div>
+<div class="score">${m.sh} : ${m.sa}</div>
+<div onclick="composition('${m.away}')"><img class="logo" src="${teams[m.away].logo}"><br>${m.away}<br>${m.cardsAway||''}</div></div>
+<p>${m.date||''} ${m.minute||''} ${extra?'+'+extra:''}</p><p>${(m.events||[]).join('<br>')}</p>
+${m.pens?`<p>Tirs au but : ${m.pens}</p>`:''}</div>`}
+function composition(t){let list=(current&&current.lineup&&current.lineup[t])?players.filter(p=>current.lineup[t].includes(p.n)):players.filter(p=>p.t==t);
+app.innerHTML=`<div class="card"><h2>${t}</h2><img class="logo" src="${teams[t].logo}">
+<p>Couleur domicile : ${teams[t].c1} / ${teams[t].c2}</p>`+list.map(p=>`<p>${p.photo?`<img src="${p.photo}" width="45" height="45" style="border-radius:50%;object-fit:cover">`:''} <b>${p.num} - ${p.n}</b> ${p.p}</p>`).join('')+'</div>'}
+function standings(){let s={};Object.keys(teams).forEach(t=>s[t]={t,J:0,G:0,N:0,P:0,BM:0,BE:0,PTS:0,form:[]});
+matches.filter(m=>m.status=='Terminé').forEach(m=>{let a=s[m.home],b=s[m.away];a.J++;b.J++;a.BM+=m.sh;a.BE+=m.sa;b.BM+=m.sa;b.BE+=m.sh;
+if(m.sh>m.sa){a.G++;b.P++;a.PTS+=3;a.form.push('V');b.form.push('X')}else if(m.sh<m.sa){b.G++;a.P++;b.PTS+=3;b.form.push('V');a.form.push('X')}else{a.N++;b.N++;a.PTS++;b.PTS++;a.form.push('=');b.form.push('=')}});
+return Object.values(s).sort((x,y)=>y.PTS-x.PTS||(y.BM-y.BE)-(x.BM-x.BE))}
+function show(v){drawer.classList.remove('open');
+if(v=='accueil'){let live=matches.filter(m=>m.status=='EN DIRECT');app.innerHTML=`<h2 style="padding:12px">Scores en direct - Bangoi Hambou</h2>`+(live.length?live.map(matchCard).join(''):'<div class="card">Aucun match en direct pour le moment.</div>')+matches.filter(m=>m.status!='EN DIRECT').map(matchCard).join('')}
+if(v=='calendrier')app.innerHTML='<h2 style="padding:12px">📅 Calendrier</h2>'+(matches.length?matches.map(matchCard).join(''):'<div class="card">Aucune rencontre programmée. Seul le gérant peut en créer.</div>');
+if(v=='competitions')app.innerHTML='<div class="card"><h2>Compétitions</h2><p>1. Championnat de B.H</p><p>2. Coupe de L.F.B.H</p><p>3. Challenge I</p><p>4. Coupe interscolaire (Challenge II)</p></div>';
+if(v=='clubs')app.innerHTML=Object.keys(teams).map(t=>{let s=standings().find(x=>x.t==t);let pct=s.J?Math.round((s.PTS/(s.J*3))*100):0;
+return `<div class="card row" onclick="composition('${t}')"><div style="border:6px solid gold;border-radius:50%;padding:4px"><img class="logo" src="${teams[t].logo}"></div><div><b>${t}</b><br>${pct}%<br>${teams[t].c1} / ${teams[t].c2}</div><button onclick="event.stopPropagation();favs.push('${t}');save();alert('Ajouté aux favoris')">⭐</button></div>`}).join('');
+if(v=='joueurs')app.innerHTML='<div class="card"><h2>Joueurs</h2>'+players.map(p=>`<p>${p.photo?`<img src="${p.photo}" width="40" height="40" style="border-radius:50%;object-fit:cover">`:''} <b>${p.num} ${p.n}</b> - ${p.p} - ${p.t}</p>`).join('')+'</div>';
+if(v=='classement'){let s=standings();app.innerHTML=`<div class="card"><h2>🏆 Classement</h2><table><tr><th>Équipe</th><th>J</th><th>M.G</th><th>M.N</th><th>M.P</th><th>B.M</th><th>B.E</th><th>PTS</th><th>Forme</th></tr>`+
+s.map(x=>`<tr><td>${x.t}</td><td>${x.J}</td><td>${x.G}</td><td>${x.N}</td><td>${x.P}</td><td>${x.BM}</td><td>${x.BE}</td><td><b>${x.PTS}</b></td><td>${x.form.slice(-3).join(' ')}</td></tr>`).join('')+'</table><p>V Gagné • = Nul • X Perdu</p></div>'}
+if(v=='buteurs'){let goals={};matches.forEach(m=>(m.scorers||[]).forEach(n=>goals[n]=(goals[n]||0)+1));
+let list=Object.entries(goals).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+app.innerHTML='<div class="card"><h2>🥅 Buteurs</h2>'+(list.length?list.map((x,i)=>`<p>${i+1}. <b>${x[0]}</b> - ${x[1]} but(s)</p>`).join(''):'Aucun buteur pour le moment.')+'</div>'}
+if(v=='transferts')app.innerHTML='<div class="card"><h2>🔄 Transferts</h2>'+(transfers.length?transfers.join('<br>'):'Aucun transfert pour le moment.')+'</div>';
+if(v=='favoris')app.innerHTML='<div class="card"><h2>⭐ Favoris</h2>'+(favs.length?[...new Set(favs)].join('<br>'):'Aucun favori.')+'</div>';
+if(v=='profil')app.innerHTML=`<div class="card"><h2>👤 Profil abonné</h2><h3>Créer un compte</h3>
+<input id="nom" placeholder="Nom"><input id="email" placeholder="E-mail"><input id="tel" placeholder="Numéro"><input id="mdp" type="password" placeholder="Mot de passe">
+<button class="green" onclick="localStorage.setItem('lfbh_user',JSON.stringify({nom:nom.value,email:email.value,tel:tel.value,mdp:mdp.value}));alert('Compte créé')">Créer mon compte</button>
+<h3>Compte existant</h3><input id="email2" placeholder="E-mail"><input id="mdp2" type="password" placeholder="Mot de passe">
+<button onclick="let u=JSON.parse(localStorage.getItem('lfbh_user')||'{}');alert(u.email==email2.value&&u.mdp==mdp2.value?'Bienvenue '+u.nom:'E-mail ou mot de passe incorrect')">Se connecter</button></div>`;
+if(v=='gerant')gerant();
+}
+function opts(sel){return Object.keys(teams).map(t=>`<option ${t==sel?'selected':''}>${t}</option>`).join('')}
+function gerant(){if(!admin){app.innerHTML=`<div class="card"><h2>🔐 Gérant seulement</h2>
+<p>Ismael - +269 4972936<br>ismaelmdaouhoma@gmail.com</p>
+<input id="pass" type="password" placeholder="Mot de passe gérant">
+<button class="red" onclick="if(pass.value==PASS){admin=true;gerant()}else alert('Mot de passe incorrect')">Entrer</button></div>`;return}
+app.innerHTML=`<div class="card"><h2>🔐 Créer une rencontre</h2>
+<select id="comp"><option>Championnat de B.H</option><option>Coupe de L.F.B.H</option><option>Challenge I</option><option>Coupe interscolaire (Challenge II)</option></select>
+<select id="home">${opts()}</select><select id="away">${opts('FC BILBAO')}</select>
+<input id="date" type="datetime-local">
+<button class="green" onclick="createMatch()">Créer la rencontre</button>
+<button class="red" onclick="if(confirm('Tout remettre à zéro ?')){matches=[];save();show('accueil')}">Remettre la saison à zéro</button></div>
+<div id="live">${current?matchCard(current):''}</div>
+<div class="gerant"><h3>Contrôle du match - Gérant</h3>
+<button class="yellow" onclick="choose9()">⚽ Choisir les 9 alignés</button><br><br>
+<button class="green" onclick="startChrono()">▶ Lancer</button>
+<button onclick="pauseChrono()" style="background:orange">⏸ Pause</button>
+<button class="red" onclick="finish()">⏹ Stopper / Terminer</button>
+<button onclick="seconds=0;extra=0;updateMinute()">↺ Remettre à 0'</button>
+<p id="chrono" style="font-size:28px">0'</p>
+<button onclick="goal('home',-1)">-</button> <button class="green" onclick="goal('home',1)">+</button> Score
+<button onclick="goal('away',-1)">-</button> <button class="green" onclick="goal('away',1)">+</button><br><br>
+<button class="yellow" onclick="card('🟨')">Carton Jaune</button>
+<button class="red" onclick="card('🟥')">Carton Rouge</button>
+<button onclick="extra=prompt('Temps additionnel en minutes');updateMinute()">Temps additionnels</button><br><br>
+<button onclick="sub()">⇅ Changement des joueurs</button>
+<button onclick="penalty()">R Tir-aux-buts V</button>
+<button onclick="addTransfer()">🔄 Ajouter un transfert</button>
+</div>`}
+function createMatch(){if(home.value==away.value)return alert('Choisis 2 équipes différentes');
+current={comp:comp.value,home:home.value,away:away.value,date:date.value,sh:0,sa:0,status:'À venir',events:[],scorers:[],lineup:{},cardsHome:'',cardsAway:''};
+matches.push(current);save();gerant()}
+function choose9(){if(!current)return alert("Crée d'abord une rencontre");
+let html='<div class="card"><h3>Choisis 9 alignés par équipe</h3>';
+[current.home,current.away].forEach(t=>{html+=`<h4>${t}</h4>`+players.filter(p=>p.t==t).map(p=>`<label><input type="checkbox" class="lineup" data-team="${t}" value="${p.n}" style="width:auto"> ${p.num} ${p.n}</label><br>`).join('')});
+html+=`<button class="green" onclick="save9()">Valider les 9 alignés</button></div>`;app.innerHTML=html}
+function save9(){current.lineup={};document.querySelectorAll('.lineup:checked').forEach(c=>{(current.lineup[c.dataset.team]=current.lineup[c.dataset.team]||[]).push(c.value)});
+if((current.lineup[current.home]||[]).length!=9||(current.lineup[current.away]||[]).length!=9)return alert('Il faut exactement 9 joueurs par équipe');
+save();gerant()}
+function updateMinute(){if(current){current.minute=Math.floor(seconds/60)+"'";save()}
+let c=document.getElementById('chrono');if(c)c.textContent=Math.floor(seconds/60)+"'"+(extra?' +'+extra:'')}
+function startChrono(){if(!current)return alert("Crée d'abord une rencontre");current.status='EN DIRECT';save();
+clearInterval(timer);timer=setInterval(()=>{seconds++;updateMinute()},1000);gerant()}
+function pauseChrono(){clearInterval(timer)}
+function finish(){pauseChrono();if(current){current.status='Terminé';save()}show('classement')}
+function pickPlayer(){let t=prompt('Équipe : 1 = '+current.home+' / 2 = '+current.away);let team=t=='1'?current.home:current.away;
+let list=players.filter(p=>p.t==team);let n=prompt(list.map((p,i)=>i+1+'. '+p.num+' '+p.n).join('\n'));return{team,player:list[n-1]}}
+function goal(side,d){if(!current)return;if(side=='home')current.sh=Math.max(0,current.sh+d);else current.sa=Math.max(0,current.sa+d);
+if(d>0){let x=pickPlayer();if(x.player){current.scorers.push(x.player.n);current.events.push("⚽ "+Math.floor(seconds/60)+"' "+x.player.n+" ("+x.team+")")}}
+save();gerant()}
+function card(icon){let x=pickPlayer();if(!x.player)return;current.events.push(icon+" "+Math.floor(seconds/60)+"' "+x.player.n);
+if(x.team==current.home)current.cardsHome+=icon;else current.cardsAway+=icon;
+if(current.lineup[x.team])current.lineup[x.team]=current.lineup[x.team].filter(n=>n!=x.player.n);
+save();gerant()}
+function sub(){let x=pickPlayer();let entrant=prompt('Nom du joueur qui entre');current.events.push("🔄 "+Math.floor(seconds/60)+"' "+x.player.n+" sort, "+entrant+" entre ("+x.team+")");
+if(current.lineup[x.team]){current.lineup[x.team]=current.lineup[x.team].filter(n=>n!=x.player.n);current.lineup[x.team].push(entrant)}save();gerant()}
+function penalty(){let x=pickPlayer();let r=prompt('Résultat : marqué ou raté');current.pens=(current.pens||'')+`<br>${x.team} - ${x.player.n} : ${r}`;save();gerant()}
+function addTransfer(){let t=prompt('Exemple : Paradi : FC BILBAO → MAROC B.H CF');if(t){transfers.push(t);save();alert('Transfert ajouté')}}
+show('accueil');
+</script><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const app2=initializeApp({apiKey:"AIzaSyCRvPhD2FoY7o7bx7GexTogNMuXP4bbN2o",authDomain:"lfbh-scores.firebaseapp.com",databaseURL:"https://lfbh-scores-default-rtdb.firebaseio.com",projectId:"lfbh-scores",storageBucket:"lfbh-scores.firebasestorage.app",messagingSenderId:"755073819199",appId:"1:755073819199:web:e3bf6d5179e024909a0e8a"});
+const db=getDatabase(app2),r=ref(db,"matches");
+let page="accueil",last="",origShow=show;
+show=function(v){page=v;origShow(v)};
+let origSet=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){origSet(k,v);if(k=="lfbh_matches"&&admin&&v!=last){last=v;set(r,JSON.parse(v))}};
+onValue(r,s=>{let d=s.val();if(!d)return;let txt=JSON.stringify(d);if(txt==last)return;last=txt;matches=Array.isArray(d)?d:Object.values(d);origSet("lfbh_matches",txt);if(page!="gerant")origShow(page)});
+</script></body></html>
